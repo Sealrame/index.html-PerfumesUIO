@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="theme-color" content="#1a1a1a">
+  <title>Catálogo de Perfumes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Playfair+Display&display=swap" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Merriweather', serif;
+      background: linear-gradient(135deg, #1a1a1a, #2e2e2e);
+      color: #fafafa;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      animation: fadeInBody 1s ease;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      text-align: center;
+      margin: 2rem 1rem;
+      text-shadow: 0 0 10px #ffffff44;
+      animation: slideDown 1s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .catalogo {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 1rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .perfume {
+      background: rgba(30, 30, 30, 0.7);
+      backdrop-filter: blur(4px);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeUp 0.8s ease forwards;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .perfume:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    @keyframes fadeUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .perfume img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      filter: brightness(0.9);
+      transition: filter 0.3s ease;
+    }
+
+    .perfume:hover img {
+      filter: brightness(1);
+    }
+
+    .perfume h3 {
+      text-align: center;
+      padding: 12px;
+      font-size: 1rem;
+      text-shadow: 0 0 5px #000;
+    }
+
+    #cart-icon {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      border-radius: 50%;
+      padding: 10px;
+      z-index: 9999;
+      cursor: pointer;
+      box-shadow: 0 0 12px #000;
+      transition: background 0.3s ease;
+    }
+
+    #cart-icon img {
+      width: 32px;
+      height: 32px;
+    }
+
+    #cart-count {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: red;
+      color: white;
+      font-size: 12px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .carrito-panel {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 90vw;
+      max-width: 340px;
+      height: 100vh;
+      background: rgba(20, 20, 20, 0.95);
+      backdrop-filter: blur(8px);
+      color: #fafafa;
+      z-index: 9998;
+      box-shadow: -3px 0 12px rgba(0,0,0,0.5);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.5s ease;
+    }
+
+    .carrito-panel.open {
+      right: 0;
+    }
+
+    .carrito-panel h2 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 5px #000;
+    }
+
+    .carrito-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #444;
+      font-size: 0.95rem;
+    }
+
+    .item-remove {
+      background: none;
+      color: #ff5555;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .checkout-btn {
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 14px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.3s ease;
+      display: none;
+    }
+
+    .checkout-btn:hover {
+      background: #1ebe5d;
+    }
+
+    .detalle {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      animation: fadeInDetalle 0.4s ease;
+      padding: 1rem;
+    }
+
+    .detalle.active {
+      display: flex;
+    }
+
+    @keyframes fadeInDetalle {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .detalle-content {
+      background: rgba(35, 35, 35, 0.95);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .detalle-content img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow:
+        0 0 10px 5px rgba(120, 120, 120, 0.3),
+        0 0 30px 10px rgba(150, 150, 150, 0.2),
+        0 0 50px 15px rgba(180, 180, 180, 0.1);
+      transition: box-shadow 0.5s ease;
+    }
+
+    .detalle-content h2 {
+      margin: 1rem 0 0.5rem;
+      font-size: 1.3rem;
+    }
+
+    .detalle-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .detalle-buttons button {
+      flex: 1 1 45%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .add-btn {
+      background: #25D366;
+      color: white;
+    }
+
+    .add-btn:hover {
+      background: #1ebe5d;
+    }
+
+    .back-btn {
+      background: #666;
+      color: white;
+    }
+
+    .back-btn:hover {
+      background: #888;
+    }
+
+    @media (hover: none) {
+      .perfume:hover {
+        transform: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Catálogo de Perfumes</h1>
+  <main class="catalogo" id="catalogo"></main>
+  <div id="cart-icon" onclick="toggleCarrito()">
+    <img src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png" alt="Carrito" />
+    <span id="cart-count">0</span>
+  </div>
+  <aside class="carrito-panel" id="carrito-panel">
+    <h2>Tu Carrito</h2>
+    <button class="checkout-btn" onclick="checkout()">Pedir por WhatsApp</button>
+    <div class="carrito-list" id="carrito-list"></div>
+  </aside>
+  <section class="detalle" id="detalle">
+    <div class="detalle-content">
+      <img src="" id="detalle-img" />
+      <h2 id="detalle-nombre"></h2>
+      <p id="detalle-desc"></p>
+      <p><strong>Precio: </strong><span id="detalle-precio"></span></p>
+      <div class="detalle-buttons">
+        <button class="add-btn" id="add-to-cart-btn">Agregar</button>
+        <button class="back-btn" onclick="cerrarDetalle()">Volver</button>
+      </div>
+    </div>
+  </section>
+  <script>
+    const perfumes = [
+      {
+        nombre: 'VERSACE EROS',
+        descripcion: 'Fragancia masculina intensa con notas de menta, manzana verde y vainilla. Poder y seducción que dejan huella.',
+        precio: '$55',
+        imagen: 'https://www.magmaprofumi.com/29424-large_default/versace-eros-eau-de-toilette.jpg'
+      },
+      {
+        nombre: 'JEAN PAUL GAULTIER LEMALE',
+        descripcion: 'Aroma intenso y especiado, ideal para noches sofisticadas. Destaca con esta fragancia única y seductora.',
+        precio: '$72',
+        imagen: 'https://m.media-amazon.com/images/I/51wVMYM2ZAL._SL1000_.jpg'
+      },
+      {
+        nombre: 'ACQUA DE GIO',
+        descripcion: 'Fragancia fresca y acuática con toques de bergamota y mandarina. Un clásico que evoca libertad y naturaleza.',
+        precio: '$68',
+        imagen: 'https://http2.mlstatic.com/D_NQ_NP_2X_655753-MEC82009798346_022025-F.webp'
+      },
+      {
+        nombre: 'HUGO BOSS BOTTLED INTENSE',
+        descripcion: 'Perfume con notas de vainilla y especias, duradero y elegante para ocasiones especiales y profesionales.',
+        precio: '$63',
+        imagen: 'https://images.deprati.com.ec/sys-master/images/hbf/hbd/8931533979678/8005610258461-1_product_515Wx772H'
+      },
+      {
+        nombre: 'ARMANI CODE',
+        descripcion: 'Perfume con un toque oriental, sofisticado y magnético. Elegancia y misterio en cada gota.',
+        precio: '$70',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2020/05/armani-code.jpg'
+      },
+      {
+        nombre: 'ONE MILLON',
+        descripcion: 'Fragancia cálida y seductora con notas de cuero y ámbar. Perfecta para el hombre moderno y atrevido.',
+        precio: '$75',
+        imagen: 'https://aromasyrecuerdos.com/wp-content/uploads/2022/10/1Million-EDT-100ml.jpg'
+      },
+      {
+        nombre: 'BLEU CHANEL',
+        descripcion: 'Perfume masculino con notas cítricas, amaderadas y elegantes. Atemporal y sofisticado.',
+        precio: '$85',
+        imagen: 'https://http2.mlstatic.com/D_NQ_NP_2X_741952-MLA44750176496_012021-F.webp'
+      },
+      {
+        nombre: 'SAUVAGE DIOR',
+        descripcion: 'Fragancia intensa y fresca inspirada en paisajes salvajes. Libertad, poder y naturaleza en un frasco.',
+        precio: '$90',
+        imagen: 'https://images.deprati.com.ec/sys-master/images/h0c/hba/12636028239902/3348901368247-0_product_515Wx772H'
+      },
+      {
+        nombre: 'DOLCE Y GABBANA THE ONE',
+        descripcion: 'Aroma cálido con notas de tabaco y especias, ideal para seducir y dejar huella.',
+        precio: '$78',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2022/02/the-one-edp.jpg'
+      },
+      {
+        nombre: 'VERSACE EROS FLAME',
+        descripcion: 'Intensa y apasionada, con notas cítricas, amaderadas y especiadas. Enciende tu presencia.',
+        precio: '$79',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2024/05/eros-flame-200ml.jpg'
+      },
+      {
+        nombre: 'GENTLEMAN GIVENCHY',
+        descripcion: 'Perfume elegante con notas florales y amaderadas, ideal para hombres con clase y estilo.',
+        precio: '$81',
+        imagen: 'https://images.deprati.com.ec/sys-master/images/ha0/h4a/12456456159262/17419291-0_product_515Wx772H'
+      },
+      {
+        nombre: 'JEAN PAUL GAULTIER LE MALE ELIXIR',
+        descripcion: 'Fragancia intensa con notas de lavanda, vainilla y miel. Poder masculino con un toque sensual inolvidable.',
+        precio: '$88',
+        imagen: 'https://erosperfumeoutlet.com/wp-content/uploads/2023/06/JEAN-PAUL-GAULTIER-LE-MALE-ELIXIR-PARFUM-125ML-PARA-HOMBRE.jpg'
+      },
+      {
+        nombre: 'ARMANI STRONGER WITH YOU INTENSELY',
+        descripcion: 'Perfume cálido con vainilla, castaña y canela. Pasión intensa que acompaña cada momento con fuerza y estilo.',
+        precio: '$82',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2020/06/stronger-with-you-intensely.jpg'
+      },
+      {
+        nombre: 'VALENTINO BORN IN ROMA INTENSE',
+        descripcion: 'Aroma profundo con vainilla, ámbar y lavanda. Lujo romano moderno que enciende los sentidos.',
+        precio: '$86',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2024/01/uomo-born-in-roma-edt.jpg'
+      },
+      {
+        nombre: 'JEAN PAUL GAULTIER SCANDAL',
+        descripcion: 'Perfume audaz con caramelo, haba tonka y cuero. Provocador y elegante, diseñado para llamar la atención.',
+        precio: '$85',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2024/02/scandal-pour-homme-le-parfum.jpg'
+      },
+      {
+        nombre: 'CAROLINA HERRERA 212 VIP',
+        descripcion: 'Fragancia urbana con ron, maracuyá y almizcle. El aroma de la exclusividad y las noches inolvidables.',
+        precio: '$78',
+        imagen: 'https://perfumes.ec/cdn/shop/files/CarolinaHerrera212VipMen100ml.png?v=1713144645'
+      },
+      {
+        nombre: 'LE LABO SANTAL 33',
+        descripcion: 'Un ícono unisex con sándalo, cuero y cardamomo. Minimalismo elegante que deja una estela inconfundible.',
+        precio: '$98',
+        imagen: 'https://perfumesmb.com.ec/wp-content/uploads/2022/06/santal-33.jpg'
+      },
+      {
+        nombre: 'BAD BOY COBALT CAROLINA HERRERA',
+        descripcion: 'Notas frescas de lavanda, trufa y vetiver. Una fragancia atrevida para el hombre moderno.',
+        precio: '$80',
+        imagen: 'https://i5.walmartimages.com/seo/Carolina-Herrera-Men-s-Bad-Boy-Cobalt-EDP-Spray-1-7-oz-Fragrances-8411061027813_0accc806-4583-4cfe-a4c9-b21ed7c3a4a3.cdf5b47b111ca01c73cb3c49a78d02a1.jpeg'
+      }
+    ];
+
+    const catalogo = document.getElementById('catalogo');
+    const detalle = document.getElementById('detalle');
+    const detalleImg = document.getElementById('detalle-img');
+    const detalleNombre = document.getElementById('detalle-nombre');
+    const detalleDesc = document.getElementById('detalle-desc');
+    const detallePrecio = document.getElementById('detalle-precio');
+    const addToCartBtn = document.getElementById('add-to-cart-btn');
+
+    const carritoPanel = document.getElementById('carrito-panel');
+    const cartCount = document.getElementById('cart-count');
+    const carritoList = document.getElementById('carrito-list');
+    const checkoutBtn = carritoPanel.querySelector('.checkout-btn');
+
+    let carrito = [];
+
+    // Mostrar catálogo
+    function mostrarCatalogo() {
+      catalogo.innerHTML = '';
+      perfumes.forEach((perfume, index) => {
+        const div = document.createElement('div');
+        div.classList.add('perfume');
+        div.style.setProperty('--i', index);
+        div.innerHTML = `
+          <img src="${perfume.imagen}" alt="${perfume.nombre}" />
+          <h3>${perfume.nombre}</h3>
+        `;
+        div.addEventListener('click', () => abrirDetalle(perfume));
+        catalogo.appendChild(div);
+      });
+    }
+
+    // Abrir detalle
+    function abrirDetalle(perfume) {
+      detalleImg.src = perfume.imagen;
+      detalleNombre.textContent = perfume.nombre;
+      detalleDesc.textContent = perfume.descripcion;
+      detallePrecio.textContent = perfume.precio;
+      detalle.classList.add('active');
+
+      addToCartBtn.onclick = () => {
+        agregarAlCarrito(perfume);
+        cerrarDetalle();
+      };
+    }
+
+    // Cerrar detalle
+    function cerrarDetalle() {
+      detalle.classList.remove('active');
+    }
+
+    // Agregar al carrito
+    function agregarAlCarrito(perfume) {
+      carrito.push(perfume);
+      actualizarCarrito();
+    }
+
+    // Actualizar carrito
+    function actualizarCarrito() {
+      cartCount.textContent = carrito.length;
+      carritoList.innerHTML = '';
+
+      if(carrito.length > 0) {
+        checkoutBtn.style.display = 'block';
+      } else {
+        checkoutBtn.style.display = 'none';
+      }
+
+      carrito.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.classList.add('carrito-item');
+        div.innerHTML = `
+          <span>${item.nombre}</span>
+          <button class="item-remove" onclick="quitarDelCarrito(${i})">&times;</button>
+        `;
+        carritoList.appendChild(div);
+      });
+    }
+
+    // Quitar del carrito
+    function quitarDelCarrito(index) {
+      carrito.splice(index, 1);
+      actualizarCarrito();
+    }
+
+    // Toggle carrito
+    function toggleCarrito() {
+      carritoPanel.classList.toggle('open');
+    }
+
+    // Checkout - mensaje WhatsApp
+    function checkout() {
+      if (carrito.length === 0) return;
+
+      let mensaje = 'Hola! Quiero pedir estos perfumes:%0A';
+      carrito.forEach(item => {
+        mensaje += `- ${item.nombre} (${item.precio})%0A`;
+      });
+      mensaje += '%0A¿Podrían confirmar disponibilidad y envío? Gracias.';
+
+      const url = `https://wa.me/593993699269?text=${mensaje}`; // Cambia el número por el correcto
+      window.open(url, '_blank');
+    }
+
+    mostrarCatalogo();
+    actualizarCarrito();
+  </script>
+</body>
+</html>
